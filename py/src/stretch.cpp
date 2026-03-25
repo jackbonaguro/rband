@@ -108,13 +108,9 @@ void Stretch::study() {
 	stretcher.setExpectedInputDuration(in.size());
 	StretchBuffer buffer(in,ibs);
 	while(buffer.step()) {
-		//debug::Debug::debug.outputLevel(debug::Level::High);
-		//debug::Debug::debug << "  " << buffer.size() << " samples at offset " << buffer.offset << " (final: " << (bool)buffer << ")";  debug::Debug::debug.eol();
-		auto ibuf=*buffer;
-		stretcher.study(&ibuf,buffer.size(),buffer);
+		const float* ch[1] = { *buffer };
+		stretcher.study(ch, buffer.size(), (bool)buffer);
 	}
-
-
 }
 
 void Stretch::process() {
@@ -122,8 +118,8 @@ void Stretch::process() {
 	//debug::Debug::debug << "Processing " << in.size() << " samples "; debug::Debug::debug.eol();
 	StretchBuffer buffer(in,ibs);
 	while(buffer.step()) {
-		auto ibuf=*buffer;
-		stretcher.process(&ibuf,buffer.size(),buffer);
+		const float* ch[1] = { *buffer };
+		stretcher.process(ch, buffer.size(), (bool)buffer);
 		int available=stretcher.available();
 		if(available>0) processAvailable(available);
 	}
@@ -146,8 +142,8 @@ void Stretch::processAvailable(const int available) {
 	//debug::Debug::debug << "Retrieving " << available; debug::Debug::debug.eol();
 
 	buffer.assign(available,0);
-	auto p=buffer.data();
-	stretcher.retrieve(&p, available);
+	float* ch[1] = { buffer.data() };
+	stretcher.retrieve(ch, available);
 	countOut += available;
 	out.insert(out.end(),buffer.begin(),buffer.end());
 }

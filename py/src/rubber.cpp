@@ -21,6 +21,8 @@
 
 #include "stretch.hpp"
 #include "numpy.hpp"
+#include "realtime.hpp"
+#include <rubberband/RubberBandStretcher.h>
 
 
 static const bool Debug = false;
@@ -94,6 +96,27 @@ PyMODINIT_FUNC PyInit_rubberband(void) {
 			auto result=PyModule_AddIntConstant(m,it->second.c_str(),it->first);
 			if(result<0) throw std::runtime_error("Cannot attach type formats to module");
 		}
+
+		if(RealTimeStretcher_Init()<0) throw std::runtime_error("Cannot init RealTimeStretcher");
+		if(PyModule_AddObject(m,"RealTimeStretcher",(PyObject*)&RealTimeStretcherType)<0)
+			throw std::runtime_error("Cannot attach RealTimeStretcher to module");
+
+		/* Rubber Band 4.0 Option constants for real-time mode */
+		using RB=RubberBand::RubberBandStretcher;
+		PyModule_AddIntConstant(m,"OPTION_PROCESS_OFFLINE",(int)RB::OptionProcessOffline);
+		PyModule_AddIntConstant(m,"OPTION_PROCESS_REALTIME",(int)RB::OptionProcessRealTime);
+		PyModule_AddIntConstant(m,"OPTION_ENGINE_FASTER",(int)RB::OptionEngineFaster);
+		PyModule_AddIntConstant(m,"OPTION_ENGINE_FINER",(int)RB::OptionEngineFiner);
+		PyModule_AddIntConstant(m,"OPTION_WINDOW_STANDARD",(int)RB::OptionWindowStandard);
+		PyModule_AddIntConstant(m,"OPTION_WINDOW_SHORT",(int)RB::OptionWindowShort);
+		PyModule_AddIntConstant(m,"OPTION_WINDOW_LONG",(int)RB::OptionWindowLong);
+		PyModule_AddIntConstant(m,"OPTION_CHANNELS_APART",(int)RB::OptionChannelsApart);
+		PyModule_AddIntConstant(m,"OPTION_CHANNELS_TOGETHER",(int)RB::OptionChannelsTogether);
+		PyModule_AddIntConstant(m,"OPTION_FORMANT_SHIFTED",(int)RB::OptionFormantShifted);
+		PyModule_AddIntConstant(m,"OPTION_FORMANT_PRESERVED",(int)RB::OptionFormantPreserved);
+		PyModule_AddIntConstant(m,"OPTION_PITCH_HIGH_SPEED",(int)RB::OptionPitchHighSpeed);
+		PyModule_AddIntConstant(m,"OPTION_PITCH_HIGH_QUALITY",(int)RB::OptionPitchHighQuality);
+		PyModule_AddIntConstant(m,"OPTION_PITCH_HIGH_CONSISTENCY",(int)RB::OptionPitchHighConsistency);
 
 #ifdef MODULE_VERSION
 		PyModule_AddStringConstant(m,"__version__",MODULE_VERSION);
